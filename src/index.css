@@ -1,0 +1,109 @@
+@import "tailwindcss";
+@import "./styles/packsi.css";
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+    /* Hide scrollbars everywhere — Chrome/Safari/Edge */
+    scrollbar-width: none;       /* Firefox */
+    -ms-overflow-style: none;    /* IE/Edge legacy */
+  }
+  *::-webkit-scrollbar {
+    display: none;               /* Chrome, Safari, Opera */
+  }
+
+  html {
+    /* Telegram Mini App: expand into safe areas */
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* Prevent rubber-band scroll on iOS */
+    overscroll-behavior: none;
+    /* Fill full device height including notch/home indicator areas */
+    min-height: 100dvh;
+    min-height: -webkit-fill-available;
+  }
+
+  #root {
+    min-height: 100dvh;
+    min-height: -webkit-fill-available;
+  }
+}
+
+/* ── Baseline dark fill — prevents white flash on drag / overscroll ─────── */
+html,
+body,
+#root {
+  background-color: #050a14;
+  overflow: hidden;
+  width: 100%;
+  max-width: 100%;
+}
+
+/* ── Telegram Mini App Safe Area utilities ──────────────────────────────── */
+:root {
+  /* Expose safe area insets as CSS variables so JS can read them if needed  */
+  --safe-top:    env(safe-area-inset-top,    0px);
+  --safe-right:  env(safe-area-inset-right,  0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left:   env(safe-area-inset-left,   0px);
+}
+
+/* Full-screen page shell — column flex so header is sticky and cards scroll */
+.pk-tg-page {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+  background: linear-gradient(165deg, #1a2942 0%, #0d1828 35%, #0a1520 65%, #050a14 100%);
+  color: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* Fixed header block — never scrolls */
+.pk-tg-header {
+  flex-shrink: 0;
+  padding: 0 14px;
+  /* Ensure the glass blur covers content scrolling under it */
+  background: linear-gradient(165deg, #1a2942 0%, #0d1828 60%, rgba(13,24,40,0.96) 100%);
+  backdrop-filter: blur(0px); /* intentionally no blur — solid bg is cleaner */
+  z-index: 10;
+}
+
+/* Scrollable cards area */
+.pk-tg-scroll {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 0 14px;
+  /* Bottom padding = bottom nav pill height + safe-area bottom */
+  padding-bottom: calc(var(--safe-bottom) + 100px);
+}
+
+/* Bottom nav anchored above home indicator */
+.pk-tg-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left:  var(--safe-left);
+  right: var(--safe-right);
+  /* Push the pill up above the home indicator */
+  padding-bottom: calc(var(--safe-bottom) + 12px);
+  padding-top:    12px;
+  padding-left:   16px;
+  padding-right:  16px;
+  display: flex;
+  justify-content: center;
+  /* Subtle fade so content scrolls under it naturally */
+  background: linear-gradient(to top, rgba(5,10,20,0.95) 0%, transparent 100%);
+  pointer-events: none; /* let clicks pass through to the pill */
+  z-index: 50;
+}
+.pk-tg-bottom-nav > * {
+  pointer-events: auto;
+}
